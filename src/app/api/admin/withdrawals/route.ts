@@ -35,6 +35,15 @@ const ALLOWED_TRANSITIONS: Record<string, string[]> = {
   APPROVED: ["PROCESSED", "REJECTED"],
 };
 
+// Ce que l'utilisateur voit dans son historique (page Portefeuille) pour chaque
+// décision de l'admin. L'historique affiche la table `transactions`, pas la
+// table `withdrawals` : c'est cette ligne qu'il faut mettre à jour.
+const USER_TX_UPDATE = {
+  APPROVED: { status: "SUCCESS", label: "Retrait approuvé" },
+  PROCESSED: { status: "SUCCESS", label: "Retrait effectué" },
+  REJECTED: { status: "FAILED", label: "Retrait refusé" },
+} as const;
+
 export async function PATCH(req: NextRequest) {
   try {
     const auth = await requireFullAdmin();
@@ -56,6 +65,25 @@ export async function PATCH(req: NextRequest) {
         data: { status, notes, processedAt: new Date() },
       });
 
+      // Met à jour la ligne d'historique créée au moment de la demande
+      // (type WITHDRAWAL, montant négatif, créée en même temps que le retrait).
+      // Sans ça, l'utilisateur voit « PENDING » pour toujours.
+      const update = USER_TX_UPDATE[status];
+      const windowMs = 60_000;
+      await tx.transaction.updateMany({
+        where: {
+          userId: withdrawal.userId,
+          type: "WITHDRAWAL",
+          amount: -withdrawal.amount,
+          status: { in: ["PENDING", "SUCCESS"] },
+          createdAt: {
+            gte: new Date(withdrawal.createdAt.getTime() - windowMs),
+            lte: new Date(withdrawal.createdAt.getTime() + windowMs),
+          },
+        },
+        data: { status: update.status, description: `${update.label} - ${withdrawal.method}` },
+      });
+
       // Refund exactly once: only a withdrawal that had debited the balance
       // (PENDING/APPROVED) and is now REJECTED gets its amount back.
       if (status === "REJECTED") {
@@ -64,10 +92,18 @@ export async function PATCH(req: NextRequest) {
           data: { balance: { increment: withdrawal.amount } },
         });
         await tx.transaction.create({
-          data: { userId: withdrawal.userId, type: "WITHDRAWAL", amount: withdrawal.amount, description: "Retrait refusé - remboursement", status: "FAILED" },
+          data: { userId: withdrawal.userId, type: "WITHDRAWAL", amount: withdrawal.amount, description: "Remboursement - retrait refusé", status: "SUCCESS" },
         });
         await tx.notification.create({
           data: { userId: withdrawal.userId, title: "Retrait refusé", message: `Votre demande de retrait de ${withdrawal.amount} FCFA a été refusée. Le montant a été recrédité sur votre solde.`, type: "error" },
+        });
+      } else if (status === "APPROVED") {
+        await tx.notification.create({
+          data: { userId: withdrawal.userId, title: "Retrait approuvé ✅", message: `Votre demande de retrait de ${withdrawal.amount} FCFA a été approuvée.`, type: "success" },
+        });
+      } else if (status === "PROCESSED") {
+        await tx.notification.create({
+          data: { userId: withdrawal.userId, title: "Retrait effectué ✅", message: `Votre retrait de ${withdrawal.amount} FCFA a été envoyé.`, type: "success" },
         });
       }
       return { ok: true, userId: withdrawal.userId, amount: withdrawal.amount } as const;
