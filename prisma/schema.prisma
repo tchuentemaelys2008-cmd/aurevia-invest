@@ -46,6 +46,7 @@ model User {
   leaderboardEntry LeaderboardEntry?
   teamJoinRequests TeamJoinRequest[]
   giftClaims    GiftClaim[]
+  supportTickets SupportTicket[]
 
   @@map("users")
 }
@@ -400,4 +401,36 @@ model GiftClaim {
   claimedAt DateTime @default(now())
   @@unique([codeId, userId])
   @@map("gift_claims")
+}
+
+// ── Support : tickets des utilisateurs + fil de discussion avec l'équipe admin ──
+// status : OPEN (en attente d'une réponse admin) | ANSWERED (admin a répondu) | CLOSED
+model SupportTicket {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  subject   String
+  category  String?
+  status    String   @default("OPEN")
+  priority  Boolean  @default(false)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  messages  SupportMessage[]
+
+  @@index([status, updatedAt])
+  @@index([userId, updatedAt])
+  @@map("support_tickets")
+}
+
+model SupportMessage {
+  id        String        @id @default(cuid())
+  ticketId  String
+  ticket    SupportTicket @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+  senderId  String
+  isAdmin   Boolean       @default(false)
+  message   String
+  createdAt DateTime      @default(now())
+
+  @@index([ticketId, createdAt])
+  @@map("support_messages")
 }
