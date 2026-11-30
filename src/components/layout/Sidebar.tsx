@@ -11,6 +11,8 @@ import { useEffect, useState } from "react";
 import LangToggle from "@/components/ui/LangToggle";
 import ThemeToggle from "@/components/ui/ThemeToggle";
 import { TKey, useLanguage } from "@/lib/i18n";
+import NotificationBell, { BlinkingBadge } from "@/components/ui/NotificationBell";
+import { useUnreadNotifications } from "@/lib/useUnreadNotifications";
 import toast from "react-hot-toast";
 
 const NAV_ITEMS = (t: (k: TKey) => string) => [
@@ -22,11 +24,12 @@ const NAV_ITEMS = (t: (k: TKey) => string) => [
   { href: "/team",        label: t("nav_team"),         icon: Users },
   { href: "/affiliate",   label: t("nav_affiliate"),    icon: Share2 },
   { href: "/wallet",      label: t("nav_wallet"),       icon: Wallet },
+  { href: "/notifications", label: t("notif_title"),     icon: Bell },
   { href: "/simulator",   label: t("nav_simulator"),    icon: TrendingUp },
   { href: "/settings",    label: t("nav_settings"),     icon: Settings },
 ];
 
-function SidebarContent({ onClose, isAdmin }: { onClose?: () => void; isAdmin: boolean }) {
+function SidebarContent({ onClose, isAdmin, unread }: { onClose?: () => void; isAdmin: boolean; unread: number }) {
   const pathname = usePathname();
   const router = useRouter();
   const { t, lang } = useLanguage();
@@ -77,9 +80,10 @@ function SidebarContent({ onClose, isAdmin }: { onClose?: () => void; isAdmin: b
                   : "text-white/50 hover:text-white hover:bg-white/5"
               )}
             >
-              <Icon size={17} className={active ? "text-[#3b6fd4]" : ""} />
+              <Icon size={17} className={active ? "text-[#3b6fd4]" : href === "/notifications" && unread > 0 ? "text-red-400" : ""} />
               <span className="truncate">{label}</span>
-              {active && <div className="ml-auto w-1.5 h-1.5 bg-[#3b6fd4] rounded-full flex-shrink-0" />}
+              {href === "/notifications" && <BlinkingBadge count={unread} />}
+              {active && !(href === "/notifications" && unread > 0) && <div className="ml-auto w-1.5 h-1.5 bg-[#3b6fd4] rounded-full flex-shrink-0" />}
             </Link>
           );
         })}
@@ -134,6 +138,9 @@ export default function Sidebar() {
   const [open, setOpen] = useState(false);
   const [isAdmin, setIsAdmin] = useState(false);
   const pathname = usePathname();
+  // Un seul compteur partagé (menu desktop, tiroir mobile et cloche du header) :
+  // la cloche et le badge clignotent tant qu'il reste des notifications non lues.
+  const { count: unread } = useUnreadNotifications((n) => toast(n.title, { icon: "🔔" }));
 
   useEffect(() => { setOpen(false); }, [pathname]);
 
@@ -148,7 +155,7 @@ export default function Sidebar() {
     <>
       {/* Desktop sidebar */}
       <aside className="hidden lg:flex fixed left-0 top-0 h-screen w-64 flex-col bg-[var(--surface-panel)] border-r border-white/5 z-50">
-        <SidebarContent isAdmin={isAdmin} />
+        <SidebarContent isAdmin={isAdmin} unread={unread} />
       </aside>
 
       {/* Mobile top bar */}
@@ -163,9 +170,7 @@ export default function Sidebar() {
           <img src="/photo_2026-05-25_14-14-19.jpg" alt="Aurevia" className="w-10 h-10 rounded-lg object-cover border border-white/10" />
           <span className="font-display font-bold text-white text-lg">Aurevia</span>
         </Link>
-        <Link href="/notifications" className="ui-action-button w-8 h-8 rounded-lg flex items-center justify-center transition-all" aria-label="Notifications">
-          <Bell size={15} />
-        </Link>
+        <NotificationBell count={unread} />
         <ThemeToggle />
         <LangToggle />
       </header>
@@ -175,7 +180,7 @@ export default function Sidebar() {
         <div className="lg:hidden fixed inset-0 z-[60] flex">
           <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={() => setOpen(false)} />
           <aside className="relative w-72 max-w-[85vw] h-full bg-[var(--surface-panel)] border-r border-white/5 flex flex-col overflow-y-auto">
-            <SidebarContent onClose={() => setOpen(false)} isAdmin={isAdmin} />
+            <SidebarContent onClose={() => setOpen(false)} isAdmin={isAdmin} unread={unread} />
           </aside>
         </div>
       )}
