@@ -62,7 +62,7 @@ export default function AdminSettingsPage() {
           </div>
           <div>
             <p className="text-sm font-semibold text-white">Community Links</p>
-            <p className="text-xs text-white/40">Links shown in the welcome popup after login</p>
+            <p className="text-xs text-white/40">Shown on the Help, Support and About pages. Empty = not displayed</p>
           </div>
         </div>
         <Input
