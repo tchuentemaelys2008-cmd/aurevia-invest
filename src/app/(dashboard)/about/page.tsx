@@ -4,7 +4,7 @@ import Link from "next/link";
 import { ShieldCheck, TrendingUp, Users, Zap, Lock, HeartHandshake, Globe, LifeBuoy } from "lucide-react";
 import Card from "@/components/ui/Card";
 import Button from "@/components/ui/Button";
-import WhatsAppChannelCard from "@/components/ui/WhatsAppChannelCard";
+import CommunityLinks from "@/components/ui/CommunityLinks";
 import { useLanguage } from "@/lib/i18n";
 
 export default function AboutPage() {
@@ -103,9 +103,9 @@ export default function AboutPage() {
         </Card>
       </motion.div>
 
-      {/* WhatsApp channel */}
-      <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.18 }}>
-        <WhatsAppChannelCard />
+      {/* Liens communauté (définis dans Admin → Paramètres) */}
+      <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.18 }} className="empty:hidden">
+        <CommunityLinks />
       </motion.div>
 
       {/* CTA */}
