@@ -1,4 +1,4 @@
-﻿export const dynamic = "force-dynamic";
+export const dynamic = "force-dynamic";
 
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
@@ -54,7 +54,7 @@ export async function POST(req: NextRequest) {
       data: {
         userId: user.id,
         title: "Bienvenue sur Aurevia Invest 🎉",
-        message: `Bonjour ${user.name} ! Votre compte est créé. Achetez un pass pour démarrer vos revenus quotidiens, et rejoignez notre chaîne WhatsApp pour les actus. Bonne route avec Aurevia 🚀`,
+        message: `Bonjour ${user.name} ! Votre compte est créé. Achetez un pass pour démarrer vos revenus quotidiens. Une question ? Ouvrez un ticket depuis la page Support. Bonne route avec Aurevia 🚀`,
         type: "success",
       },
     }).catch(() => {});
@@ -69,3 +69,4 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "Erreur serveur" }, { status: 500 });
   }
 }
+
