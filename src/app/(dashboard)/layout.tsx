@@ -2,7 +2,6 @@ import Sidebar from "@/components/layout/Sidebar";
 import EventBanner from "@/components/ui/EventBanner";
 import PurchaseTicker from "@/components/ui/PurchaseTicker";
 import GiftButton from "@/components/ui/GiftButton";
-import WelcomePopup from "@/components/ui/WelcomePopup";
 import Footer from "@/components/ui/Footer";
 
 export default function DashboardLayout({ children }: { children: React.ReactNode }) {
@@ -16,7 +15,6 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
       </main>
       <Footer />
       <GiftButton />
-      <WelcomePopup />
     </div>
   );
 }
