@@ -11,7 +11,7 @@ import toast from "react-hot-toast";
 import Button from "@/components/ui/Button";
 import Card from "@/components/ui/Card";
 import { useLanguage } from "@/lib/i18n";
-import WhatsAppChannelCard from "@/components/ui/WhatsAppChannelCard";
+import CommunityLinks from "@/components/ui/CommunityLinks";
 
 export default function HelpPage() {
   const router = useRouter();
@@ -52,9 +52,9 @@ export default function HelpPage() {
         <p className="text-sm mt-1" style={{ color: "var(--control-text)", opacity: 0.5 }}>{t("help_intro")}</p>
       </motion.div>
 
-      {/* WhatsApp channel */}
-      <motion.div initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} className="mb-5">
-        <WhatsAppChannelCard />
+      {/* Liens communauté (définis dans Admin → Paramètres) */}
+      <motion.div initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} className="mb-5 empty:hidden">
+        <CommunityLinks />
       </motion.div>
 
       <div className="space-y-3 mb-5">
