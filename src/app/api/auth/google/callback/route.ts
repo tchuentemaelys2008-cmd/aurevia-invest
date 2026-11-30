@@ -86,7 +86,7 @@ export async function GET(req: NextRequest) {
         data: {
           userId: user.id,
           title: "Bienvenue sur Aurevia Invest 🎉",
-          message: `Bonjour ${user.name} ! Votre compte est créé. Achetez un pass pour démarrer vos revenus quotidiens, et rejoignez notre chaîne WhatsApp pour les actus. Bonne route avec Aurevia 🚀`,
+          message: `Bonjour ${user.name} ! Votre compte est créé. Achetez un pass pour démarrer vos revenus quotidiens. Une question ? Ouvrez un ticket depuis la page Support. Bonne route avec Aurevia 🚀`,
           type: "success",
         },
       }).catch(() => {});
