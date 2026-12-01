@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { cn } from "@/lib/utils";
-import { BarChart3, Users, ShoppingBag, ArrowDownCircle, LogOut, Home, Settings, Menu, X, CreditCard, Target, Zap, Sparkles, Trophy, Bell, Shield, Gift, LifeBuoy } from "lucide-react";
+import { BarChart3, Users, ShoppingBag, ArrowDownCircle, LogOut, Home, Settings, Menu, X, CreditCard, Target, Zap, Sparkles, Trophy, Bell, Shield, Gift, LifeBuoy, Fingerprint } from "lucide-react";
 import toast from "react-hot-toast";
 import { useEffect, useRef, useState } from "react";
 import LangToggle from "@/components/ui/LangToggle";
@@ -15,6 +15,7 @@ const adminNav = (lang: "fr" | "en") => [
   { href: "/admin/dashboard", label: lang === "fr" ? "Tableau de bord" : "Dashboard", icon: BarChart3 },
   { href: "/admin/users", label: lang === "fr" ? "Utilisateurs" : "Users", icon: Users },
   { href: "/admin/support", label: "Support", icon: LifeBuoy },
+  { href: "/admin/multi-accounts", label: lang === "fr" ? "Multi-comptes" : "Multi-accounts", icon: Fingerprint },
   { href: "/admin/passes", label: "Passes", icon: ShoppingBag },
   { href: "/admin/payments", label: lang === "fr" ? "Paiements" : "Payments", icon: CreditCard },
   { href: "/admin/withdrawals", label: lang === "fr" ? "Retraits" : "Withdrawals", icon: ArrowDownCircle },
