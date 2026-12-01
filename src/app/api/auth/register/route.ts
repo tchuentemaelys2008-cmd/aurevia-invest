@@ -4,6 +4,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { hashPassword, signToken } from "@/lib/auth";
 import { rateLimit } from "@/lib/admin";
+import { recordDevice, setDeviceCookie, flagDuplicateOnSignup } from "@/lib/device-tracking";
 import { z } from "zod";
 import { nanoid } from "nanoid";
 
@@ -62,6 +63,11 @@ export async function POST(req: NextRequest) {
     const token = signToken({ userId: user.id, email: user.email, role: user.role });
     const response = NextResponse.json({ success: true, user: { id: user.id, name: user.name, email: user.email, role: user.role } });
     response.cookies.set("auth-token", token, { httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: "lax", maxAge: 604800 });
+
+    // Détection multi-comptes : mémorise l'IP + l'appareil et alerte les admins si doublon probable.
+    const dev = await recordDevice(req, user.id);
+    if (dev.isNew) setDeviceCookie(response, dev.deviceId);
+    await flagDuplicateOnSignup(user, dev.ip, dev.deviceId, referredById);
     return response;
   } catch (err) {
     if (err instanceof z.ZodError) return NextResponse.json({ error: err.errors[0].message }, { status: 400 });
@@ -69,4 +75,3 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "Erreur serveur" }, { status: 500 });
   }
 }
-
