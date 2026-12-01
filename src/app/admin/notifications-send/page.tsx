@@ -4,7 +4,7 @@ import { Bell, Send, Globe, User } from "lucide-react";
 import toast from "react-hot-toast";
 
 export default function AdminNotificationsPage() {
-  const [form, setForm] = useState({ title: "", message: "", type: "info", targetUserId: "" });
+  const [form, setForm] = useState({ title: "", message: "", type: "info", targetEmail: "" });
   const [sending, setSending] = useState(false);
   const [mode, setMode] = useState<"global" | "targeted">("global");
 
@@ -12,10 +12,11 @@ export default function AdminNotificationsPage() {
 
   const send = async () => {
     if (!form.title || !form.message) { toast.error("Titre et message requis"); return; }
+    if (mode === "targeted" && !form.targetEmail.trim()) { toast.error("Email du destinataire requis"); return; }
     setSending(true);
-    const body = { ...form, targetUserId: mode === "targeted" ? form.targetUserId : undefined };
+    const body = { ...form, targetEmail: mode === "targeted" ? form.targetEmail.trim() : undefined };
     const res = await fetch("/api/admin/notifications/send", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
-    if (res.ok) { toast.success(mode === "global" ? "Notification envoyée à tous !" : "Notification envoyée"); setForm({ title: "", message: "", type: "info", targetUserId: "" }); }
+    if (res.ok) { toast.success(mode === "global" ? "Notification envoyée à tous !" : "Notification envoyée"); setForm({ title: "", message: "", type: "info", targetEmail: "" }); }
     else { const d = await res.json(); toast.error(d.error || "Erreur"); }
     setSending(false);
   };
@@ -40,8 +41,8 @@ export default function AdminNotificationsPage() {
 
         {mode === "targeted" && (
           <div>
-            <label className="text-xs text-white/40 mb-1 block">ID Utilisateur</label>
-            <input value={form.targetUserId} onChange={e => set("targetUserId", e.target.value)} placeholder="cuid de l'utilisateur"
+            <label className="text-xs text-white/40 mb-1 block">Email de l'utilisateur</label>
+            <input type="email" value={form.targetEmail} onChange={e => set("targetEmail", e.target.value)} placeholder="utilisateur@exemple.com"
               className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-2.5 text-white text-sm outline-none focus:border-[#3b6fd4]/50" />
           </div>
         )}
