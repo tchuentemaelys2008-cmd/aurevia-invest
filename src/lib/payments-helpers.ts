@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/prisma";
+import { pushDeposit } from "@/lib/push";
 
 // Verified users earn a higher referral rate (one of the verification perks).
 export const REFERRAL_RATE = 0.10;
@@ -24,6 +25,7 @@ export async function applyDepositSuccess(reference: string): Promise<boolean> {
       data: { userId: payment.userId, title: "Dépôt confirmé 💰", message: `Votre solde a été crédité de ${payment.amount} FCFA.`, type: "success" },
     }),
   ]);
+  await pushDeposit(payment.userId, payment.amount);
   return true;
 }
 

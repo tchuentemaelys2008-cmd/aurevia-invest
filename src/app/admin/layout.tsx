@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { cn } from "@/lib/utils";
-import { BarChart3, Users, ShoppingBag, ArrowDownCircle, LogOut, Home, Settings, Menu, X, CreditCard, Target, Zap, Sparkles, Trophy, Bell, Shield, Gift, LifeBuoy, Fingerprint } from "lucide-react";
+import { BarChart3, Users, ShoppingBag, ArrowDownCircle, LogOut, Home, Settings, Menu, X, CreditCard, Target, Zap, Sparkles, Trophy, Bell, Shield, Gift, LifeBuoy, Fingerprint, BellRing } from "lucide-react";
 import toast from "react-hot-toast";
 import { useEffect, useRef, useState } from "react";
 import LangToggle from "@/components/ui/LangToggle";
@@ -25,6 +25,7 @@ const adminNav = (lang: "fr" | "en") => [
   { href: "/admin/spin", label: "Spin Wheel", icon: Sparkles },
   { href: "/admin/leaderboard-manage", label: lang === "fr" ? "Classement" : "Leaderboard", icon: Trophy },
   { href: "/admin/notifications-send", label: "Notifications", icon: Bell },
+  { href: "/admin/push", label: lang === "fr" ? "Notifs push (PWA)" : "Push (PWA)", icon: BellRing },
   { href: "/admin/logs", label: "Logs", icon: Shield },
   { href: "/admin/settings", label: lang === "fr" ? "Parametres" : "Settings", icon: Settings },
 ];

@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { nanoid } from "nanoid";
 import { prisma } from "@/lib/prisma";
+import { sendPushToAdmins } from "@/lib/push";
 
 // Cookie "appareil" : identifiant aléatoire propre au navigateur. Beaucoup plus fiable
 // que l'IP seule, car en Afrique de nombreux abonnés mobiles partagent la même IP publique.
@@ -137,14 +138,11 @@ export async function flagDuplicateOnSignup(
       select: { id: true },
     });
     if (!admins.length) return;
+    const title = referrerHit && !sameDevice.length ? "⚠️ Auto-parrainage probable" : "⚠️ Doublon de compte probable";
     await prisma.notification.createMany({
-      data: admins.map((a) => ({
-        userId: a.id,
-        title: referrerHit && !sameDevice.length ? "⚠️ Auto-parrainage probable" : "⚠️ Doublon de compte probable",
-        message: lines.join("\n"),
-        type: "warning",
-      })),
+      data: admins.map((a) => ({ userId: a.id, title, message: lines.join("\n"), type: "warning" })),
     });
+    await sendPushToAdmins({ title, body: `${user.name} (${user.email})`, url: "/admin/multi-accounts" });
   } catch (err) {
     console.error("flagDuplicateOnSignup error:", err);
   }

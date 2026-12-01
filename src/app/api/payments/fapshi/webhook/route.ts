@@ -2,6 +2,7 @@ export const dynamic = "force-dynamic";
 
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { pushPassPurchase } from "@/lib/push";
 import { applyDepositSuccess, payReferralCommission } from "@/lib/payments-helpers";
 import { xpFromAmount, syncUserLevel } from "@/lib/xp";
 
@@ -105,6 +106,7 @@ export async function POST(req: NextRequest) {
 
         await syncUserLevel(payment.userId);
         await payReferralCommission(payment.userId, payment.amount);
+        await pushPassPurchase(payment.userId, pass?.name, payment.amount, "Fapshi");
       }
     } else if (status === "FAILED" || status === "CANCELLED") {
       await prisma.payment.update({ where: { reference }, data: { status: "FAILED" } });

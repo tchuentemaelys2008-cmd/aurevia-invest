@@ -1,10 +1,11 @@
-﻿export const dynamic = "force-dynamic";
+export const dynamic = "force-dynamic";
 
 import { NextRequest, NextResponse } from "next/server";
 import { getAuthUser } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { createGeniusPayPayment, type GeniusPayMethod } from "@/lib/geniuspay";
 import { payReferralCommission } from "@/lib/payments-helpers";
+import { pushPassPurchase } from "@/lib/push";
 import { xpFromAmount, syncUserLevel } from "@/lib/xp";
 import { z } from "zod";
 import { nanoid } from "nanoid";
@@ -77,6 +78,7 @@ export async function POST(req: NextRequest) {
       }
       await syncUserLevel(auth.userId);
       await payReferralCommission(auth.userId, pass.price);
+      await pushPassPurchase(auth.userId, pass.name, pass.price, "Solde");
 
       return NextResponse.json({ success: true, reference, paidWithBalance: true });
     }

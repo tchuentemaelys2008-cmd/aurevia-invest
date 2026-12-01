@@ -1,8 +1,10 @@
-﻿export const dynamic = "force-dynamic";
+export const dynamic = "force-dynamic";
 
 import { NextRequest, NextResponse } from "next/server";
 import { getAuthUser } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { sendPushToAdmins } from "@/lib/push";
+import { formatCurrency } from "@/lib/utils";
 import { nanoid } from "nanoid";
 
 export async function POST(req: NextRequest) {
@@ -43,6 +45,12 @@ export async function POST(req: NextRequest) {
         data: { userId: auth.userId, passId, status: "PENDING", startDate, endDate, amountPaid: pass.price, paymentRef: reference },
       }),
     ]);
+
+    await sendPushToAdmins({
+      title: "🏦 Virement à valider",
+      body: `${auth.email} — ${pass.name} · ${formatCurrency(pass.price)}`,
+      url: "/admin/payments",
+    });
 
     return NextResponse.json({ success: true, reference });
   } catch (err) {

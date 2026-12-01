@@ -3,6 +3,7 @@ export const dynamic = "force-dynamic";
 import { NextRequest, NextResponse } from "next/server";
 import { getAuthUser } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { sendPushToAdmins } from "@/lib/push";
 import { z } from "zod";
 
 const schema = z.object({
@@ -90,6 +91,12 @@ export async function POST(req: NextRequest) {
         })),
       });
     }
+
+    // Push (PWA) : tickets → tous les admins, modérateurs inclus.
+    await sendPushToAdmins(
+      { title: `🎫 ${priority}Nouveau ticket`, body: `${user.name} : ${cat}${subject}`, url: "/admin/support", tag: `ticket-${ticket.id}` },
+      "all"
+    );
 
     await prisma.adminLog.create({
       data: {

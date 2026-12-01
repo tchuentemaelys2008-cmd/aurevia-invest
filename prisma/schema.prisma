@@ -48,6 +48,7 @@ model User {
   giftClaims    GiftClaim[]
   supportTickets SupportTicket[]
   devices       UserDevice[]
+  pushSubscriptions PushSubscription[]
 
   @@map("users")
 }
@@ -465,3 +466,17 @@ model IgnoredIp {
   @@map("ignored_ips")
 }
 
+// ── Notifications push (PWA) : un abonnement par appareil/navigateur d'un admin ──
+model PushSubscription {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  endpoint  String   @unique
+  p256dh    String
+  auth      String
+  userAgent String?
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+  @@map("push_subscriptions")
+}

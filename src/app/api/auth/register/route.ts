@@ -5,6 +5,7 @@ import { prisma } from "@/lib/prisma";
 import { hashPassword, signToken } from "@/lib/auth";
 import { rateLimit } from "@/lib/admin";
 import { recordDevice, setDeviceCookie, flagDuplicateOnSignup } from "@/lib/device-tracking";
+import { sendPushToAdmins } from "@/lib/push";
 import { z } from "zod";
 import { nanoid } from "nanoid";
 
@@ -68,6 +69,7 @@ export async function POST(req: NextRequest) {
     const dev = await recordDevice(req, user.id);
     if (dev.isNew) setDeviceCookie(response, dev.deviceId);
     await flagDuplicateOnSignup(user, dev.ip, dev.deviceId, referredById);
+    await sendPushToAdmins({ title: "👤 Nouveau compte", body: `${user.name} (${user.email})`, url: "/admin/users" });
     return response;
   } catch (err) {
     if (err instanceof z.ZodError) return NextResponse.json({ error: err.errors[0].message }, { status: 400 });

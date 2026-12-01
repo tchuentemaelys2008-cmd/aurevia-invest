@@ -5,6 +5,7 @@ import { prisma } from "@/lib/prisma";
 import { signToken, hashPassword } from "@/lib/auth";
 import { nanoid } from "nanoid";
 import { recordDevice, setDeviceCookie, flagDuplicateOnSignup } from "@/lib/device-tracking";
+import { sendPushToAdmins } from "@/lib/push";
 
 function getOrigin(req: NextRequest) {
   return process.env.NEXT_PUBLIC_URL || req.nextUrl.origin;
@@ -115,7 +116,10 @@ export async function GET(req: NextRequest) {
     // Détection multi-comptes : mémorise l'IP + l'appareil de cette connexion.
     const dev = await recordDevice(req, user.id);
     if (dev.isNew) setDeviceCookie(res, dev.deviceId);
-    if (isNewUser) await flagDuplicateOnSignup(user, dev.ip, dev.deviceId, null);
+    if (isNewUser) {
+      await flagDuplicateOnSignup(user, dev.ip, dev.deviceId, null);
+      await sendPushToAdmins({ title: "👤 Nouveau compte (Google)", body: `${user.name} (${user.email})`, url: "/admin/users" });
+    }
     return res;
   } catch {
     return fail("google_error");

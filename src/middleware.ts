@@ -21,6 +21,8 @@ export async function middleware(req: NextRequest) {
   // de parrainage /?ref=CODE) étaient renvoyés vers /login.
   if (pathname === "/") return NextResponse.next();
   if (pathname.startsWith("/gift/")) return NextResponse.next();
+  // PWA : manifest + service worker + icônes doivent être accessibles sans session.
+  if (pathname === "/manifest.webmanifest" || pathname === "/sw.js" || pathname.startsWith("/icons/")) return NextResponse.next();
   if (PUBLIC_PATHS.some((p) => pathname.startsWith(p))) return NextResponse.next();
   if (pathname.startsWith("/api/auth")) return NextResponse.next();
   if (pathname.startsWith("/payment")) return NextResponse.next();

@@ -3,6 +3,8 @@ export const dynamic = "force-dynamic";
 import { NextRequest, NextResponse } from "next/server";
 import { getAuthUser } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { sendPushToAdmins } from "@/lib/push";
+import { formatCurrency } from "@/lib/utils";
 import { z } from "zod";
 
 const schema = z.object({
@@ -46,6 +48,12 @@ export async function POST(req: NextRequest) {
       return true;
     });
     if (!created) return NextResponse.json({ error: "Solde insuffisant" }, { status: 400 });
+
+    await sendPushToAdmins({
+      title: "💸 Demande de retrait",
+      body: `${auth.email} — ${formatCurrency(data.amount)} · ${data.method}`,
+      url: "/admin/withdrawals",
+    });
 
     return NextResponse.json({ success: true, message: "Demande de retrait soumise avec succès" });
   } catch (err) {

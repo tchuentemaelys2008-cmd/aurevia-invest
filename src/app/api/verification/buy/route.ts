@@ -3,6 +3,7 @@ export const dynamic = "force-dynamic";
 import { NextResponse } from "next/server";
 import { getAuthUser } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { sendPushToAdmins } from "@/lib/push";
 
 const BADGE_PRICE = 1000;
 
@@ -43,6 +44,8 @@ export async function POST() {
       return true;
     });
     if (!bought) return NextResponse.json({ error: "Solde insuffisant ou déjà vérifié" }, { status: 400 });
+
+    await sendPushToAdmins({ title: "✅ Badge vérifié acheté", body: auth.email, url: "/admin/users" });
 
     return NextResponse.json({ success: true });
   } catch (err) {

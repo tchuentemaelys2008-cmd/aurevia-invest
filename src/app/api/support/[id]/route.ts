@@ -3,6 +3,7 @@ export const dynamic = "force-dynamic";
 import { NextRequest, NextResponse } from "next/server";
 import { getAuthUser } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { sendPushToAdmins } from "@/lib/push";
 import { z } from "zod";
 
 const replySchema = z.object({
@@ -47,7 +48,7 @@ export async function POST(req: NextRequest, { params }: { params: { id: string 
 
     const ticket = await prisma.supportTicket.findFirst({
       where: { id: params.id, userId: auth.userId },
-      select: { id: true, status: true },
+      select: { id: true, status: true, subject: true, user: { select: { name: true } } },
     });
     if (!ticket) return NextResponse.json({ error: "Ticket introuvable" }, { status: 404 });
     if (ticket.status === "CLOSED") {
@@ -60,6 +61,11 @@ export async function POST(req: NextRequest, { params }: { params: { id: string 
       }),
       prisma.supportTicket.update({ where: { id: ticket.id }, data: { status: "OPEN" } }),
     ]);
+
+    await sendPushToAdmins(
+      { title: "💬 Réponse sur un ticket", body: `${ticket.user.name} — ${ticket.subject}`, url: "/admin/support", tag: `ticket-${ticket.id}` },
+      "all"
+    );
 
     return NextResponse.json({ success: true });
   } catch (err) {
