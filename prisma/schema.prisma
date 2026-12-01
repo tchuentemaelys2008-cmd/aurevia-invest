@@ -47,6 +47,7 @@ model User {
   teamJoinRequests TeamJoinRequest[]
   giftClaims    GiftClaim[]
   supportTickets SupportTicket[]
+  devices       UserDevice[]
 
   @@map("users")
 }
@@ -434,3 +435,33 @@ model SupportMessage {
   @@index([ticketId, createdAt])
   @@map("support_messages")
 }
+
+// ── Détection multi-comptes : IP + appareil (cookie) vus pour chaque utilisateur ──
+// deviceId = identifiant aléatoire stocké dans un cookie du navigateur ("" = inconnu).
+// Même deviceId sur 2 comptes = indice fort ; même IP seule = indice faible (réseaux mobiles partagés).
+model UserDevice {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  ip        String
+  deviceId  String   @default("")
+  userAgent String?
+  firstSeen DateTime @default(now())
+  lastSeen  DateTime @default(now())
+  hits      Int      @default(1)
+
+  @@unique([userId, ip, deviceId])
+  @@index([ip])
+  @@index([deviceId])
+  @@map("user_devices")
+}
+
+// IP signalées comme "réseau partagé" par l'admin (cybercafé, wifi d'école, opérateur mobile…)
+// pour ne plus les compter comme suspectes.
+model IgnoredIp {
+  ip        String   @id
+  createdAt DateTime @default(now())
+
+  @@map("ignored_ips")
+}
+
