@@ -3,8 +3,9 @@ export const dynamic = "force-dynamic";
 import { NextRequest, NextResponse } from "next/server";
 import { getAuthUser, signToken } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { recordDevice, setDeviceCookie } from "@/lib/device-tracking";
 
-export async function GET() {
+export async function GET(req: NextRequest) {
   try {
     const auth = await getAuthUser();
     if (!auth) return NextResponse.json({ error: "Non authentifié" }, { status: 401 });
@@ -18,9 +19,14 @@ export async function GET() {
     ]);
     if (!user) return NextResponse.json({ error: "Utilisateur introuvable" }, { status: 404 });
     if (user.isSuspended) return NextResponse.json({ error: "Compte suspendu" }, { status: 403 });
-    await prisma.user.update({ where: { id: user.id }, data: { lastActive: new Date() } });
+    // Mémorise l'IP + l'appareil des sessions déjà ouvertes (au plus 1 écriture / 30 min).
+    const [, dev] = await Promise.all([
+      prisma.user.update({ where: { id: user.id }, data: { lastActive: new Date() } }),
+      recordDevice(req, user.id, 30 * 60 * 1000),
+    ]);
 
     const res = NextResponse.json({ user, myTeamName: membership?.team?.name ?? null });
+    if (dev.isNew) setDeviceCookie(res, dev.deviceId);
 
     if (user.role !== auth.role) {
       const newToken = signToken({ userId: user.id, email: user.email, role: user.role });
