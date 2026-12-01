@@ -4,6 +4,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { signToken, hashPassword } from "@/lib/auth";
 import { nanoid } from "nanoid";
+import { recordDevice, setDeviceCookie, flagDuplicateOnSignup } from "@/lib/device-tracking";
 
 function getOrigin(req: NextRequest) {
   return process.env.NEXT_PUBLIC_URL || req.nextUrl.origin;
@@ -68,7 +69,9 @@ export async function GET(req: NextRequest) {
 
     // Find or create the account.
     let user = await prisma.user.findUnique({ where: { email } });
+    let isNewUser = false;
     if (!user) {
+      isNewUser = true;
       // `password` is required by the schema. OAuth users get a random,
       // unusable password — they sign in with Google (or "forgot password").
       const randomPassword = await hashPassword(nanoid(32));
@@ -108,6 +111,11 @@ export async function GET(req: NextRequest) {
     });
     // Clear the CSRF state cookie.
     res.cookies.set("g_oauth_state", "", { maxAge: 0, path: "/" });
+
+    // Détection multi-comptes : mémorise l'IP + l'appareil de cette connexion.
+    const dev = await recordDevice(req, user.id);
+    if (dev.isNew) setDeviceCookie(res, dev.deviceId);
+    if (isNewUser) await flagDuplicateOnSignup(user, dev.ip, dev.deviceId, null);
     return res;
   } catch {
     return fail("google_error");
