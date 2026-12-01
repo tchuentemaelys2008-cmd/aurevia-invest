@@ -1,9 +1,10 @@
-﻿export const dynamic = "force-dynamic";
+export const dynamic = "force-dynamic";
 
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { comparePassword, signToken } from "@/lib/auth";
 import { rateLimit } from "@/lib/admin";
+import { recordDevice, setDeviceCookie } from "@/lib/device-tracking";
 import { z } from "zod";
 
 const schema = z.object({
@@ -28,6 +29,10 @@ export async function POST(req: NextRequest) {
     const token = signToken({ userId: user.id, email: user.email, role: user.role });
     const response = NextResponse.json({ success: true, user: { id: user.id, name: user.name, email: user.email, role: user.role } });
     response.cookies.set("auth-token", token, { httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: "lax", maxAge: 604800 });
+
+    // Détection multi-comptes : mémorise l'IP + l'appareil de cette connexion.
+    const dev = await recordDevice(req, user.id);
+    if (dev.isNew) setDeviceCookie(response, dev.deviceId);
     return response;
   } catch (err) {
     if (err instanceof z.ZodError) return NextResponse.json({ error: err.errors[0].message }, { status: 400 });
