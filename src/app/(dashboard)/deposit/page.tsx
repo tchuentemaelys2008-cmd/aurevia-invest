@@ -10,7 +10,8 @@ import { formatCurrency } from "@/lib/utils";
 import toast from "react-hot-toast";
 
 const REGIONS = [
-  { code: "CM", name: "Cameroun", nameEn: "Cameroon", rail: "FAPSHI" as const, icon: Smartphone, descFr: "MTN & Orange Money", descEn: "MTN & Orange Money" },
+  // FAPSHI désactivé (mis en commentaire) — pour réactiver, décommenter la ligne ci-dessous :
+  // { code: "CM", name: "Cameroun", nameEn: "Cameroon", rail: "FAPSHI" as const, icon: Smartphone, descFr: "MTN & Orange Money", descEn: "MTN & Orange Money" },
   { code: "AFRICA", name: "Afrique", nameEn: "Africa", rail: "GENIUSPAY" as const, icon: Globe, descFr: "Orange, MTN, Wave, Moov, carte", descEn: "Orange, MTN, Wave, Moov, card" },
   { code: "INTL", name: "International", nameEn: "International", rail: "GENIUSPAY" as const, icon: CreditCard, descFr: "Carte bancaire (Visa, Mastercard)", descEn: "Bank card (Visa, Mastercard)" },
 ];
